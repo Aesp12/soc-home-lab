@@ -1,0 +1,31 @@
+```
+Title:    T1053.005 - Scheduled Task Persistence via schtasks
+MITRE:    T1053.005 (Scheduled Task/Job: Scheduled Task) - Persistence
+Data:     Sysmon Event ID 1 (Process Create), index=sysmon
+Schedule: Splunk alert, runs hourly, triggers once per run when results > 0, severity High
+```
+
+index=sysmon source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 Image="*\\schtasks.exe" CommandLine="*/create*"
+(CommandLine="*/sc onlogon*" OR CommandLine="*/sc onstart*" OR CommandLine="*/ru system*")
+NOT ParentImage="*\\splunk.exe"
+| table _time host User ParentImage Image CommandLine
+
+```
+Logic:
+- schtasks.exe with /create: a scheduled task was created
+- /sc onlogon, /sc onstart, /ru system: persistence-style triggers and SYSTEM privileges
+- NOT ParentImage=splunk.exe: tuning, excludes the forwarder's own activity
+
+Tested with: Atomic Red Team T1053.005 test 1. Returned the 2 true positives
+(T1053_005_OnLogon and T1053_005_OnStartup) and no false positives over 24 hours.
+
+Trigger choice: once per run, so related events from one attack form one alert
+(less alert fatigue).
+
+Known blind spots:
+- Tasks created with PowerShell Register-ScheduledTask or WMI don't use schtasks.exe
+  and won't trigger this rule. Covering them needs the Task Scheduler log or
+  Security Event 4698.
+- Legitimate software (updaters) may create logon/startup tasks; review hits and
+  tune with exclusions as they appear.
+```
