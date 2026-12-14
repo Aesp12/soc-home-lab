@@ -31,3 +31,13 @@ When logs don't show up, check each link in order:
 ## Security event during setup
 
 A mistyped install URL (`raw.ithubusercontent.com` instead of `raw.githubusercontent.com`) reached a typosquat-style domain. Windows Defender's AMSI scanner blocked the downloaded content before it executed (Severe, Trojan, Quarantined). Even though it was blocked, the VM was restored to a known-good snapshot so later detection results wouldn't be contaminated. Atomic Red Team was then installed by downloading files to disk instead of running a script directly from the internet.
+
+| Mistyped URL blocked by AMSI | Defender Protection history |
+| --- | --- |
+| ![Typosquat URL blocked by AMSI](evidence/troubleshooting-typosquat-url-blocked-by-amsi.png) | ![Defender: Threat blocked, Severe, Trojan, Quarantined](evidence/troubleshooting-defender-amsi-blocked-typosquat.png) |
+
+## Index name with a capital letter
+
+`btool` showed the forwarder using `index = Sysmon`, which doesn't match the lowercase `sysmon` index on the server.
+
+![btool output showing index = Sysmon](evidence/troubleshooting-btool-index-capital-S.png)

@@ -30,6 +30,10 @@ Attack simulations only run after a containment checklist passes:
 - Isolation verified from inside the endpoint: internet (`ping 8.8.8.8`), home router and outside DNS all fail; the SIEM (`192.168.56.10`) and its forwarder port (`9997`) stay reachable
 - Snapshot taken immediately before each test
 
+| Internet and home router unreachable | Outside DNS blocked | SIEM still reachable on port 9997 |
+| --- | --- | --- |
+| ![Isolation: ping 8.8.8.8 and home router fail](evidence/01-isolation-ping-internet-and-router-blocked.png) | ![Isolation: DNS lookup times out](evidence/03-isolation-dns-blocked.png) | ![Isolation: Splunk reachable, TcpTestSucceeded True](evidence/02-isolation-splunk-reachable-port-9997.png) |
+
 ## Log pipeline
 
 - **Sources:** Sysmon/Operational (index `sysmon`); Security, System, Application and PowerShell/Operational (index `wineventlog`)
@@ -56,6 +60,8 @@ Attack simulations only run after a containment checklist passes:
 powershell.exe -> cmd.exe -> schtasks.exe  /create /tn "T1053_005_OnLogon"   /sc onlogon /tr "cmd.exe /c calc.exe"
                           -> schtasks.exe  /create /tn "T1053_005_OnStartup" /sc onstart /ru system /tr "cmd.exe /c calc.exe"
 ```
+
+![Splunk results: two schtasks /create events from T1053.005 test 1](evidence/05-splunk-T1053.005-schtasks-detection.png)
 
 - **Assessment:** persistence via scheduled tasks. The OnStartup task is the higher-severity finding because it runs as SYSTEM at every boot.
 - **Detection:** [`detections/T1053.005_schtasks_persistence.spl`](detections/T1053.005_schtasks_persistence.spl), saved as an hourly Splunk alert. Over 24 hours it returned only the 2 true positives.
